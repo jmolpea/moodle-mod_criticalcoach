@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/criticalcoach/db" VERSION="20261209" COMMENT="XMLDB file for mod_criticalcoach. Copyright 2026 Inter-American Development Bank (IDB). License GNU GPL v3 or later."
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="criticalcoach" COMMENT="One row per AI Critical Coach activity">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="coachinstructions" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Role, tone and context given to the coach"/>
+        <FIELD NAME="questionorder" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="importance" SEQUENCE="false" COMMENT="importance or teacher"/>
+        <FIELD NAME="maxquestions" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="5" SEQUENCE="false"/>
+        <FIELD NAME="rubrictext" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Rubric pasted by the teacher, indexed with the knowledge base"/>
+        <FIELD NAME="langmode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="participant" SEQUENCE="false" COMMENT="fixed or participant"/>
+        <FIELD NAME="fixedlang" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="en" SEQUENCE="false"/>
+        <FIELD NAME="disclaimer" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Notice shown when the chat opens"/>
+        <FIELD NAME="worksource" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="both" SEQUENCE="false" COMMENT="text, file or both"/>
+        <FIELD NAME="importcmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Course module the work can be imported from, 0 for none"/>
+        <FIELD NAME="closingmessage" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="nextcmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Course module linked in the closing message, 0 for none"/>
+        <FIELD NAME="allowmic" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="readaloud" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="autoplay" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="avataralt" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="maxattempts" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 for a single attempt, 0 for unlimited"/>
+        <FIELD NAME="grade" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0 none, positive maximum points, negative scale id"/>
+        <FIELD NAME="grademode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="aireview" SEQUENCE="false" COMMENT="ai, aireview, manual or completion"/>
+        <FIELD NAME="gradingcriteria" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="completionfinished" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="indexstatus" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="pending, ready or error"/>
+        <FIELD NAME="indexerror" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="indexhash" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="Hash of the indexed sources, to detect changes"/>
+        <FIELD NAME="timeindexed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="criticalcoach_blocks" COMMENT="Critical question blocks of an activity">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="criticalcoachid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="focus" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="guidance" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="criticalcoachid" TYPE="foreign" FIELDS="criticalcoachid" REFTABLE="criticalcoach" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="coach-sort" UNIQUE="false" FIELDS="criticalcoachid, sortorder"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="criticalcoach_attempts" COMMENT="One conversation of a participant with the coach">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="criticalcoachid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="attempt" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="inprogress" SEQUENCE="false" COMMENT="inprogress or finished"/>
+        <FIELD NAME="phase" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pendingquestion" SEQUENCE="false" COMMENT="Who has to act next, see docs/database.md"/>
+        <FIELD NAME="currentquestion" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="totalquestions" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="plan" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of the blocks each question draws on"/>
+        <FIELD NAME="worktext" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Text of the submitted work"/>
+        <FIELD NAME="worksource" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="text" SEQUENCE="false" COMMENT="text, file or the name of an import source"/>
+        <FIELD NAME="lang" TYPE="char" LENGTH="30" NOTNULL="true" DEFAULT="en" SEQUENCE="false" COMMENT="Language of the fixed interface strings of this conversation"/>
+        <FIELD NAME="tokensin" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="tokensout" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="criticalcoachid" TYPE="foreign" FIELDS="criticalcoachid" REFTABLE="criticalcoach" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="coach-user-attempt" UNIQUE="true" FIELDS="criticalcoachid, userid, attempt"/>
+        <INDEX NAME="coach-status" UNIQUE="false" FIELDS="criticalcoachid, status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="criticalcoach_messages" COMMENT="Messages of a conversation, in order">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="role" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="coach or participant"/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="question, followup, answer, decisionprompt, decision, reaction or summary"/>
+        <FIELD NAME="questionnumber" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="content" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign" FIELDS="attemptid" REFTABLE="criticalcoach_attempts" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="criticalcoach_decisions" COMMENT="Decision of the participant on each critical question">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="questionnumber" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="blockid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Block the question came from; null when the block was deleted"/>
+        <FIELD NAME="focus" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Focus as it was when the question was asked"/>
+        <FIELD NAME="decision" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="accept, adapt, reject or unresolved"/>
+        <FIELD NAME="reason" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Why the observation was rejected"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What the participant intends to change"/>
+        <FIELD NAME="noteauthor" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="participant" SEQUENCE="false" COMMENT="participant or coach (summarised from the answer)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign" FIELDS="attemptid" REFTABLE="criticalcoach_attempts" REFFIELDS="id"/>
+        <KEY NAME="blockid" TYPE="foreign" FIELDS="blockid" REFTABLE="criticalcoach_blocks" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attempt-question" UNIQUE="true" FIELDS="attemptid, questionnumber"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="criticalcoach_chunks" COMMENT="Indexed fragments of the knowledge base of an activity">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="criticalcoachid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="document" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="File name, or rubric for the pasted rubric"/>
+        <FIELD NAME="position" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Order of the fragment inside its document"/>
+        <FIELD NAME="content" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="embedding" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Encoded vector, empty when embeddings are not available"/>
+        <FIELD NAME="embeddingmodel" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="criticalcoachid" TYPE="foreign" FIELDS="criticalcoachid" REFTABLE="criticalcoach" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="coach-position" UNIQUE="false" FIELDS="criticalcoachid, position"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="criticalcoach_grades" COMMENT="Grade of an attempt: AI proposal, review state and final grade">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="criticalcoachid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pendingai" SEQUENCE="false" COMMENT="pendingai, proposed, manual or approved"/>
+        <FIELD NAME="aigrade" TYPE="number" LENGTH="10" NOTNULL="false" SEQUENCE="false" DECIMALS="5"/>
+        <FIELD NAME="aifeedback" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="aicriteria" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of criterion, score and justification"/>
+        <FIELD NAME="aiattempts" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Failed AI grading attempts"/>
+        <FIELD NAME="finalgrade" TYPE="number" LENGTH="10" NOTNULL="false" SEQUENCE="false" DECIMALS="5"/>
+        <FIELD NAME="finalfeedback" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="reviewerid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Tutor who approved or changed the grade; null when published automatically"/>
+        <FIELD NAME="timeai" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timereviewed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign-unique" FIELDS="attemptid" REFTABLE="criticalcoach_attempts" REFFIELDS="id"/>
+        <KEY NAME="criticalcoachid" TYPE="foreign" FIELDS="criticalcoachid" REFTABLE="criticalcoach" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="reviewerid" TYPE="foreign" FIELDS="reviewerid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="coach-status" UNIQUE="false" FIELDS="criticalcoachid, status"/>
+        <INDEX NAME="status-aiattempts" UNIQUE="false" FIELDS="status, aiattempts"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="criticalcoach_grade_log" COMMENT="Audit trail of grade changes made by tutors">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="gradeid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Tutor who made the change"/>
+        <FIELD NAME="action" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="approve, modify or manual"/>
+        <FIELD NAME="aigrade" TYPE="number" LENGTH="10" NOTNULL="false" SEQUENCE="false" DECIMALS="5"/>
+        <FIELD NAME="oldgrade" TYPE="number" LENGTH="10" NOTNULL="false" SEQUENCE="false" DECIMALS="5"/>
+        <FIELD NAME="newgrade" TYPE="number" LENGTH="10" NOTNULL="false" SEQUENCE="false" DECIMALS="5"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="gradeid" TYPE="foreign" FIELDS="gradeid" REFTABLE="criticalcoach_grades" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+  </TABLES>
+</XMLDB>

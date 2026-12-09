@@ -1,0 +1,157 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_criticalcoach/review
+
+    An attempt as a tutor reviews it.
+
+    @copyright  2026 Inter-American Development Bank (IDB)
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "fullname": "Ana Participant",
+        "reporturl": "#",
+        "status": "Finished",
+        "attemptnumber": 1,
+        "started": "9 December 2026, 10:00",
+        "finished": "9 December 2026, 10:20",
+        "worktext": "Dear Minister, ...",
+        "workfiles": [],
+        "messages": [],
+        "hasdecisions": true,
+        "decisions": [
+            {"number": 1, "focus": "Evidence", "decision": "Adapt", "reason": "", "note": "Add the baseline figure.", "bycoach": true}
+        ],
+        "grade": {
+            "status": "Proposed by the AI",
+            "hasai": true,
+            "aigrade": "80.00 / 100.00",
+            "aifeedback": "Your answers were specific.",
+            "hascriteria": true,
+            "criteria": [{"criterion": "Depth", "score": "80 %", "justification": "You explained the risk."}],
+            "published": false,
+            "finalgrade": "",
+            "finalfeedback": "",
+            "haslog": false,
+            "log": []
+        }
+    }
+}}
+<div class="mod-criticalcoach-review">
+    <p><a href="{{reporturl}}">{{#str}}report_back, mod_criticalcoach{{/str}}</a></p>
+    <h3>{{fullname}}</h3>
+    <p>
+        {{#str}}attempt_number, mod_criticalcoach{{/str}} {{attemptnumber}} · {{status}} ·
+        {{#str}}attempt_started, mod_criticalcoach{{/str}} {{started}}
+        {{#finished}} · {{#str}}attempt_finished, mod_criticalcoach{{/str}} {{finished}}{{/finished}}
+    </p>
+
+    <h4>{{#str}}work_submitted, mod_criticalcoach{{/str}}</h4>
+    {{#workfiles}}
+        <p><a href="{{url}}">{{name}}</a></p>
+    {{/workfiles}}
+    <details class="mod-criticalcoach-work" open>
+        <summary>{{#str}}work_text, mod_criticalcoach{{/str}}</summary>
+        <div class="mod-criticalcoach-worktext">{{worktext}}</div>
+    </details>
+
+    <h4>{{#str}}conversation, mod_criticalcoach{{/str}}</h4>
+    <div class="mod-criticalcoach-messages">
+        {{#messages}}
+            {{> mod_criticalcoach/message }}
+        {{/messages}}
+    </div>
+
+    {{#hasdecisions}}
+        <h4>{{#str}}decisions, mod_criticalcoach{{/str}}</h4>
+        <table class="generaltable table">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}question_number, mod_criticalcoach{{/str}}</th>
+                    <th scope="col">{{#str}}blockfocus, mod_criticalcoach{{/str}}</th>
+                    <th scope="col">{{#str}}decision, mod_criticalcoach{{/str}}</th>
+                    <th scope="col">{{#str}}decision_reason_short, mod_criticalcoach{{/str}}</th>
+                    <th scope="col">{{#str}}decision_note_short, mod_criticalcoach{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#decisions}}
+                    <tr>
+                        <td>{{number}}</td>
+                        <td>{{focus}}</td>
+                        <td>{{decision}}</td>
+                        <td>{{reason}}</td>
+                        <td>{{note}}{{#bycoach}} <span class="badge bg-secondary badge-secondary">{{#str}}note_bycoach, mod_criticalcoach{{/str}}</span>{{/bycoach}}</td>
+                    </tr>
+                {{/decisions}}
+            </tbody>
+        </table>
+    {{/hasdecisions}}
+
+    {{#grade}}
+        <h4>{{#str}}gradenoun{{/str}}</h4>
+        <p><strong>{{#str}}status{{/str}}:</strong> {{status}}</p>
+        {{#hasai}}
+            <div class="mod-criticalcoach-aigrade">
+                <p><span class="badge bg-info badge-info">{{#str}}ai_generated, mod_criticalcoach{{/str}}</span>
+                    <strong>{{#str}}aigrade, mod_criticalcoach{{/str}}:</strong> {{aigrade}}</p>
+                <div class="mod-criticalcoach-text">{{aifeedback}}</div>
+                {{#hascriteria}}
+                    <table class="generaltable table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{#str}}criterion, mod_criticalcoach{{/str}}</th>
+                                <th scope="col">{{#str}}score, mod_criticalcoach{{/str}}</th>
+                                <th scope="col">{{#str}}justification, mod_criticalcoach{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#criteria}}
+                                <tr><td>{{criterion}}</td><td>{{score}}</td><td>{{justification}}</td></tr>
+                            {{/criteria}}
+                        </tbody>
+                    </table>
+                {{/hascriteria}}
+            </div>
+        {{/hasai}}
+        {{#published}}
+            <p><strong>{{#str}}finalgrade, mod_criticalcoach{{/str}}:</strong> {{finalgrade}}</p>
+            {{#finalfeedback}}<div class="mod-criticalcoach-text">{{finalfeedback}}</div>{{/finalfeedback}}
+        {{/published}}
+        {{#haslog}}
+            <h5>{{#str}}gradelog, mod_criticalcoach{{/str}}</h5>
+            <table class="generaltable table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}date{{/str}}</th>
+                        <th scope="col">{{#str}}user{{/str}}</th>
+                        <th scope="col">{{#str}}action{{/str}}</th>
+                        <th scope="col">{{#str}}aigrade, mod_criticalcoach{{/str}}</th>
+                        <th scope="col">{{#str}}log_oldgrade, mod_criticalcoach{{/str}}</th>
+                        <th scope="col">{{#str}}finalgrade, mod_criticalcoach{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#log}}
+                        <tr><td>{{when}}</td><td>{{who}}</td><td>{{action}}</td><td>{{aigrade}}</td><td>{{oldgrade}}</td><td>{{newgrade}}</td></tr>
+                    {{/log}}
+                </tbody>
+            </table>
+        {{/haslog}}
+    {{/grade}}
+</div>

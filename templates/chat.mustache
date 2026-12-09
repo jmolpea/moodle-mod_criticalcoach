@@ -1,0 +1,168 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_criticalcoach/chat
+
+    The conversation between the coach and a participant.
+
+    @copyright  2026 Inter-American Development Bank (IDB)
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "attemptid": 7,
+        "disclaimer": "This is an AI assistant. You are responsible for every fact and decision in your work.",
+        "progress": "Question 1 of 5",
+        "finished": false,
+        "hasavatar": false,
+        "idleurl": "",
+        "talkingurl": "",
+        "avataralt": "Coach",
+        "allowmic": true,
+        "readaloud": true,
+        "worktext": "Dear Minister, ...",
+        "messages": [
+            {
+                "id": 12,
+                "kind": "question",
+                "iscoach": true,
+                "issummary": false,
+                "label": "Question 1 of 5, Government ownership.",
+                "content": "Which evidence in your letter shows that the government owns this reform?",
+                "canspeak": true,
+                "hasavatar": false,
+                "idleurl": "",
+                "avataralt": "Coach"
+            }
+        ],
+        "nexturl": "",
+        "nextname": "",
+        "grade": null,
+        "newattempturl": ""
+    }
+}}
+<div class="mod-criticalcoach-chat{{#hasavatar}} has-avatar{{/hasavatar}}" data-region="criticalcoach-chat" data-attemptid="{{attemptid}}">
+    {{#disclaimer}}
+        <div class="alert alert-info mod-criticalcoach-disclaimer" role="note">
+            {{disclaimer}} {{#str}}disclaimer_teacher, mod_criticalcoach{{/str}}
+        </div>
+    {{/disclaimer}}
+
+    <div class="mod-criticalcoach-header">
+        {{#hasavatar}}
+            <img class="mod-criticalcoach-avatar-main" data-region="avatar" src="{{idleurl}}" alt="{{avataralt}}">
+        {{/hasavatar}}
+        <span class="mod-criticalcoach-progress" data-region="progress">{{progress}}</span>
+        {{#readaloud}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="toggle-autoread" aria-pressed="false" hidden>
+                <i class="icon fa fa-volume-up" aria-hidden="true"></i>
+                <span data-region="autoread-label">{{#str}}autoread_off, mod_criticalcoach{{/str}}</span>
+            </button>
+        {{/readaloud}}
+    </div>
+
+    <details class="mod-criticalcoach-work">
+        <summary>{{#str}}work_yours, mod_criticalcoach{{/str}}</summary>
+        <div class="mod-criticalcoach-worktext">{{worktext}}</div>
+    </details>
+
+    <div class="mod-criticalcoach-messages" data-region="messages" role="log" aria-live="polite" aria-relevant="additions"
+        aria-label="{{#str}}conversation, mod_criticalcoach{{/str}}">
+        {{#messages}}
+            {{> mod_criticalcoach/message }}
+        {{/messages}}
+    </div>
+
+    <div class="mod-criticalcoach-typing" data-region="typing" role="status" hidden>
+        <span class="mod-criticalcoach-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        {{#str}}coach_thinking, mod_criticalcoach{{/str}}
+    </div>
+
+    <div class="alert alert-warning" data-region="error" role="alert" hidden>
+        <span data-region="error-text"></span>
+        <button type="button" class="btn btn-sm btn-secondary" data-action="retry">{{#str}}retry, mod_criticalcoach{{/str}}</button>
+    </div>
+
+    {{^finished}}
+        <form class="mod-criticalcoach-composer" data-region="composer" hidden>
+            <label for="mod-criticalcoach-answer-{{attemptid}}">{{#str}}answer_label, mod_criticalcoach{{/str}}</label>
+            <textarea id="mod-criticalcoach-answer-{{attemptid}}" class="form-control" data-region="answer" rows="4" maxlength="6000"></textarea>
+            <div class="mod-criticalcoach-actions">
+                {{#allowmic}}
+                    <button type="button" class="btn btn-outline-secondary" data-action="mic" aria-pressed="false" hidden>
+                        <i class="icon fa fa-microphone" aria-hidden="true"></i>
+                        <span data-region="mic-label">{{#str}}mic_start, mod_criticalcoach{{/str}}</span>
+                    </button>
+                    <span class="small text-muted" data-region="mic-unsupported" hidden>{{#str}}mic_unsupported, mod_criticalcoach{{/str}}</span>
+                {{/allowmic}}
+                <button type="submit" class="btn btn-primary" data-action="send">{{#str}}send, mod_criticalcoach{{/str}}</button>
+            </div>
+        </form>
+
+        <form class="mod-criticalcoach-decision" data-region="decision" hidden>
+            <fieldset>
+                <legend>{{#str}}decision_legend, mod_criticalcoach{{/str}}</legend>
+                <div class="mod-criticalcoach-choices">
+                    <label class="mod-criticalcoach-choice">
+                        <input type="radio" name="decision" value="accept"> <span>{{#str}}decision_accept, mod_criticalcoach{{/str}}</span>
+                    </label>
+                    <label class="mod-criticalcoach-choice">
+                        <input type="radio" name="decision" value="adapt"> <span>{{#str}}decision_adapt, mod_criticalcoach{{/str}}</span>
+                    </label>
+                    <label class="mod-criticalcoach-choice">
+                        <input type="radio" name="decision" value="reject"> <span>{{#str}}decision_reject, mod_criticalcoach{{/str}}</span>
+                    </label>
+                    <label class="mod-criticalcoach-choice">
+                        <input type="radio" name="decision" value="unresolved"> <span>{{#str}}decision_unresolved, mod_criticalcoach{{/str}}</span>
+                    </label>
+                </div>
+            </fieldset>
+            <div data-region="reason-group" hidden>
+                <label for="mod-criticalcoach-reason-{{attemptid}}">{{#str}}decision_reason, mod_criticalcoach{{/str}}</label>
+                <textarea id="mod-criticalcoach-reason-{{attemptid}}" class="form-control" data-region="reason" rows="2" maxlength="1000"></textarea>
+            </div>
+            <div>
+                <label for="mod-criticalcoach-note-{{attemptid}}">{{#str}}decision_note, mod_criticalcoach{{/str}}</label>
+                <textarea id="mod-criticalcoach-note-{{attemptid}}" class="form-control" data-region="note" rows="2" maxlength="1000"
+                    aria-describedby="mod-criticalcoach-notehelp-{{attemptid}}"></textarea>
+                <small id="mod-criticalcoach-notehelp-{{attemptid}}" class="form-text text-muted">{{#str}}decision_note_help, mod_criticalcoach{{/str}}</small>
+            </div>
+            <div class="text-danger" data-region="decision-error" role="alert" hidden></div>
+            <button type="submit" class="btn btn-primary" data-action="decide">{{#str}}decision_confirm, mod_criticalcoach{{/str}}</button>
+        </form>
+    {{/finished}}
+
+    <div class="mod-criticalcoach-closing" data-region="closing"{{^finished}} hidden{{/finished}}>
+        <a class="btn btn-primary" data-region="next-link" href="{{nexturl}}"{{^nexturl}} hidden{{/nexturl}}>
+            {{#str}}next_activity, mod_criticalcoach{{/str}} <span data-region="next-name">{{nextname}}</span>
+        </a>
+        {{#grade}}
+            {{#published}}
+                <div class="mod-criticalcoach-grade">
+                    <strong>{{#str}}yourgrade, mod_criticalcoach{{/str}}</strong> {{value}}
+                    {{#feedback}}<div class="mod-criticalcoach-text">{{feedback}}</div>{{/feedback}}
+                </div>
+            {{/published}}
+            {{^published}}
+                <p class="text-muted">{{#str}}grade_pending, mod_criticalcoach{{/str}}</p>
+            {{/published}}
+        {{/grade}}
+        {{#newattempturl}}
+            <a class="btn btn-secondary" href="{{newattempturl}}">{{#str}}newattempt, mod_criticalcoach{{/str}}</a>
+        {{/newattempturl}}
+    </div>
+</div>

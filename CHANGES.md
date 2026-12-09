@@ -1,0 +1,38 @@
+# Changes
+
+## 0.1.0 (2026120900), alpha
+
+First version.
+
+- Activity with coach instructions, blocks of critical questions, question order by importance or by the
+  teacher, and a maximum number of questions.
+- Knowledge base per activity (PDF, DOCX, TXT, MD and an optional rubric), indexed in the background,
+  with semantic retrieval when an embeddings provider is configured and lexical retrieval otherwise.
+- Conversation run by the server: one question per turn, at most one follow-up, a required decision
+  (accept, adapt, reject with a reason, leave unresolved), a short reaction and a closing summary.
+- Fixed rules for the AI and checks on its output: no rewriting, no proposed wording, no talk about
+  grades, only the documents and the work as sources.
+- Work pasted, uploaded or imported from an assignment.
+- Dictation and reading aloud with the browser's speech services; optional avatar.
+- Grading: none, by completion, manual, automatic by AI, and AI with tutor review; history of changes;
+  notification to tutors; retries of failed AI gradings.
+- Report for tutors with transcripts, work and decisions; separate groups respected.
+- Custom completion rule, events, Privacy API, backup and restore.
+- AI providers: OpenAI-compatible, Anthropic and Google Gemini.
+- English strings; Spanish and Brazilian Portuguese in `langpacks/`.
+
+## Pending for version 2
+
+- Server-side voice (speech-to-text and text-to-speech providers) for browsers without speech
+  recognition and for consistent voices. `amd/src/voice.js` is the only module to replace.
+- A decision on bundling a PDF library to read more PDF files (see `docs/reuse-analysis.md`), and OCR
+  for scanned documents.
+- A shared library for the provider and retrieval layers used by several plugins.
+- An optional `core_ai` backend for sites that manage providers in Moodle's AI subsystem.
+- Import of the work from activities other than assignments (the `work_source` interface is ready).
+- Advanced grading methods (rubrics and marking guides of Moodle) for the manual grade.
+- Streaming of the coach's answers.
+- Per-activity choice of provider and model.
+- A page with token usage per activity and per course.
+- Activity overview integration (Moodle 5.0 and later) and mobile app support.
+- Download of the report and of transcripts.
