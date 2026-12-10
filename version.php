@@ -25,9 +25,9 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_criticalcoach';
-$plugin->version = 2026121003;
+$plugin->version = 2026121004;
 // Moodle 4.5 (PHP 8.1 to 8.3). Verified up to Moodle 5.3 (PHP 8.3 and later).
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.2.3';
+$plugin->release = '0.2.4';

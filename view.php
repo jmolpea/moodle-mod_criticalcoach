@@ -195,6 +195,7 @@ if (!$cansubmit) {
         'attemptid' => (int)$attempt->id,
         'allowmic' => !empty($instance->allowmic),
         'readaloud' => $readaloud,
+        'servervoice' => $readaloud && \mod_criticalcoach\ai\provider\openai_speech::enabled(),
         'autoread' => $autoread,
         'lang' => $speechlang,
         'hasavatar' => $avatar['hasavatar'],

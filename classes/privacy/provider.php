@@ -99,6 +99,9 @@ class provider implements
         $collection->add_external_location_link('browserspeech', [
             'audio' => 'privacy:metadata:browserspeech:audio',
         ], 'privacy:metadata:browserspeech');
+        $collection->add_external_location_link('speechprovider', [
+            'messages' => 'privacy:metadata:speechprovider:messages',
+        ], 'privacy:metadata:speechprovider');
         return $collection;
     }
 

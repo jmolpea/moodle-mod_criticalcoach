@@ -108,6 +108,20 @@ if ($ADMIN->fulltree) {
     $settings->add($text('fullcontextchars', 60000));
 
     $settings->add(new admin_setting_heading(
+        'mod_criticalcoach/voiceheading',
+        get_string('settings_voice', $component),
+        get_string('settings_voice_desc', $component)
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'mod_criticalcoach/voice_enabled',
+        get_string('settings_voice_enabled', $component),
+        get_string('settings_voice_enabled_desc', $component),
+        0
+    ));
+    $settings->add($text('voice_model', 'gpt-audio-1.5', PARAM_RAW_TRIMMED));
+    $settings->add($text('voice_name', 'alloy', PARAM_ALPHANUMEXT));
+
+    $settings->add(new admin_setting_heading(
         'mod_criticalcoach/limitsheading',
         get_string('settings_limits', $component),
         get_string('settings_limits_desc', $component)

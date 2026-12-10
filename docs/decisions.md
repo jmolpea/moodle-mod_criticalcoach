@@ -103,6 +103,13 @@ Choices made where the specification left room, each with the simplest option th
 35. **Language packs.** English, Spanish and Brazilian Portuguese are shipped in `lang/`, so the
     interface is translated as soon as the plugin is installed. They were first kept outside `lang/`
     to be sent to AMOS; the owner asked for the translations to work out of the box (version 0.2.3).
+36. **Natural voice.** Asked for by the owner after trying the voices of the browser (version 0.2.4).
+    The site reads the coach messages with OpenAI, off by default. OpenAI retires its text-to-speech
+    models on 6 January 2027, so the audio comes from a conversational audio model (`gpt-audio-1.5`)
+    told to read the text. Because such a model could say something else, the transcript it returns is
+    compared with the message, ignoring case and punctuation, and audio that differs is discarded. The
+    voice always uses the OpenAI key, whatever provider writes the coach turns. Audio is not backed up
+    nor exported: it can be made again from the message.
 
 ## Not in this version
 

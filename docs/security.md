@@ -46,7 +46,7 @@ Where each control lives, so that a reviewer can check it against the code. It f
 
 - Personal data stored: see "Data kept in the site and for how long" in `README.md` and
   `docs/database.md`. `classes/privacy/provider.php` declares every table and field, the user
-  preference, the files, and the two external recipients (AI provider, browser speech service), and
+  preference, the files, and the external recipients (AI provider, browser speech service and, when the site switches it on, the OpenAI voice), and
   implements export and deletion by user, by list of users and by context.
 - Sent to the AI provider: the work, the conversation and fragments of the activity's documents. Not
   sent: name, e-mail, user id or any profile field.

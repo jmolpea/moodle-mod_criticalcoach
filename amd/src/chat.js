@@ -46,6 +46,12 @@ let waiting = false;
 /** @var {boolean} Whether the voice is reading a message. */
 let speaking = false;
 
+/** @var {HTMLAudioElement|null} Audio of the site that is playing. */
+let player = null;
+
+/** @var {number} Counter of readings: a reading that is not the last one stops. */
+let reading = 0;
+
 /** @var {boolean} Whether new questions are read aloud on their own. */
 let autoread = false;
 
@@ -109,18 +115,6 @@ const setWaiting = (state) => {
 };
 
 /**
- * Reads a text aloud.
- *
- * @param {string} text Text to read.
- */
-const speak = (text) => {
-    Voice.speak(text, config.lang, (state) => {
-        speaking = state;
-        updateAvatar();
-    });
-};
-
-/**
  * The text of a message as it is read aloud: its heading and its content.
  *
  * @param {HTMLElement} message Message element.
@@ -133,10 +127,131 @@ const spokenText = (message) => {
 };
 
 /**
+ * Whether messages can be read aloud, by the site or by the browser.
+ *
+ * @returns {boolean}
+ */
+const canSpeak = () => !!config.servervoice || Voice.canSpeak();
+
+/**
+ * Marks whether the coach is speaking.
+ *
+ * @param {boolean} state Whether a message is being read.
+ */
+const setSpeaking = (state) => {
+    speaking = state;
+    updateAvatar();
+};
+
+/**
+ * Stops any reading in progress, of the site or of the browser.
+ */
+const stopSpeaking = () => {
+    reading++;
+    if (player) {
+        player.pause();
+        player = null;
+    }
+    Voice.stopSpeaking();
+    setSpeaking(false);
+};
+
+/**
+ * Asks the site for the audio of a message.
+ *
+ * @param {HTMLElement} message Message element.
+ * @returns {Promise<string>} Address of the audio, empty when the browser must read the message.
+ */
+const fetchSpeech = async(message) => {
+    if (!config.servervoice) {
+        return '';
+    }
+    try {
+        const answer = await Ajax.call([{
+            methodname: 'mod_criticalcoach_get_speech',
+            args: {attemptid: config.attemptid, messageid: Number(message.dataset.messageid)},
+        }])[0];
+        return answer.url || '';
+    } catch (error) {
+        return '';
+    }
+};
+
+/**
+ * Plays an audio to its end.
+ *
+ * @param {string} url Address of the audio.
+ * @returns {Promise} Rejected when the browser cannot play it.
+ */
+const playAudio = (url) => new Promise((resolve, reject) => {
+    player = new Audio(url);
+    player.addEventListener('ended', resolve);
+    player.addEventListener('error', reject);
+    player.play().catch(reject);
+});
+
+/**
+ * Reads a text with the voice of the browser, to its end.
+ *
+ * @param {string} text Text to read.
+ * @returns {Promise}
+ */
+const browserSpeak = (text) => new Promise((resolve) => {
+    if (!Voice.canSpeak() || !text) {
+        resolve();
+        return;
+    }
+    Voice.speak(text, config.lang, (state) => {
+        setSpeaking(state);
+        if (!state) {
+            resolve();
+        }
+    });
+});
+
+/**
+ * Reads messages aloud, one after another: with the voice of the site when it
+ * has one, and with the voice of the browser otherwise.
+ *
+ * @param {HTMLElement[]} messages Message elements.
+ */
+const speak = async(messages) => {
+    stopSpeaking();
+    const turn = reading;
+    for (const message of messages) {
+        const url = await fetchSpeech(message);
+        if (turn !== reading) {
+            return;
+        }
+        let played = false;
+        if (url) {
+            setSpeaking(true);
+            try {
+                await playAudio(url);
+                played = true;
+            } catch (error) {
+                played = false;
+            }
+            if (turn !== reading) {
+                return;
+            }
+            player = null;
+            setSpeaking(false);
+        }
+        if (!played) {
+            await browserSpeak(spokenText(message));
+            if (turn !== reading) {
+                return;
+            }
+        }
+    }
+};
+
+/**
  * Shows the listen buttons when the browser can read aloud.
  */
 const showSpeakButtons = () => {
-    if (config.readaloud && Voice.canSpeak()) {
+    if (config.readaloud && canSpeak()) {
         root.querySelectorAll('[data-action="speak"]').forEach((button) => {
             button.hidden = false;
         });
@@ -218,7 +333,7 @@ const applyState = async(state, announce) => {
     }
 
     if (announce && autoread && added.length) {
-        speak(added.map(spokenText).join(' '));
+        speak(added);
     }
     const last = region('messages').lastElementChild;
     if (last && added.length) {
@@ -278,7 +393,7 @@ const sendAnswer = async(event) => {
     if (listener && listener.isActive()) {
         listener.stop();
     }
-    Voice.stopSpeaking();
+    stopSpeaking();
     const done = await request('mod_criticalcoach_submit_answer', {attemptid: config.attemptid, text: text});
     if (done) {
         box.value = '';
@@ -308,7 +423,7 @@ const sendDecision = async(event) => {
         region('reason').focus();
         return;
     }
-    Voice.stopSpeaking();
+    stopSpeaking();
     const done = await request('mod_criticalcoach_submit_decision', {
         attemptid: config.attemptid,
         decision: chosen.value,
@@ -337,13 +452,13 @@ const showAutoread = () => {
  */
 const setupVoice = () => {
     const autoreadbutton = root.querySelector('[data-action="toggle-autoread"]');
-    if (autoreadbutton && Voice.canSpeak()) {
+    if (autoreadbutton && canSpeak()) {
         autoreadbutton.hidden = false;
         showAutoread();
         autoreadbutton.addEventListener('click', () => {
             autoread = !autoread;
             if (!autoread) {
-                Voice.stopSpeaking();
+                stopSpeaking();
             }
             showAutoread();
             setUserPreference('mod_criticalcoach_autoread', autoread ? 1 : 0).catch(Notification.exception);
@@ -377,7 +492,7 @@ const setupVoice = () => {
         if (listener.isActive()) {
             listener.stop();
         } else {
-            Voice.stopSpeaking();
+            stopSpeaking();
             listener.start();
         }
     });
@@ -411,7 +526,7 @@ export const init = async(settings) => {
     root.addEventListener('click', (event) => {
         const speakbutton = event.target.closest('[data-action="speak"]');
         if (speakbutton) {
-            speak(spokenText(speakbutton.closest('[data-region="message"]')));
+            speak([speakbutton.closest('[data-region="message"]')]);
             return;
         }
         if (event.target.closest('[data-action="retry"]') && lastRequest) {
@@ -433,7 +548,7 @@ export const init = async(settings) => {
             }
         });
     }
-    window.addEventListener('pagehide', Voice.stopSpeaking);
+    window.addEventListener('pagehide', stopSpeaking);
 
     lastRequest = {methodname: 'mod_criticalcoach_get_state', args: {attemptid: config.attemptid}};
     setWaiting(true);

@@ -23,7 +23,7 @@ Maturity: alpha (0.1.0).
 - A knowledge base per activity: PDF, DOCX, TXT or MD documents and an optional rubric, indexed in the
   background. The coach uses nothing else.
 - Work pasted, uploaded, or imported from an assignment.
-- Optional dictation and reading aloud (browser speech), optional avatar.
+- Optional dictation and reading aloud (browser speech, or an OpenAI voice if the site switches it on), optional avatar.
 - Grading: none, by completion, manual, automatic by AI, or AI with tutor review. In the last mode the
   AI proposes a grade with a justification per criterion and nothing is published until a tutor approves
   or changes it.
@@ -56,6 +56,11 @@ by meaning. Without one, fragments are found by matching words, with no external
 of fragments per turn (default 6), fragment size and overlap, and an option to send small knowledge bases
 whole.
 
+**Natural voice (optional).** By default the browser of each participant reads the coach messages
+aloud. With "Read aloud with an OpenAI voice" the site reads them with an OpenAI audio model instead
+(settings: model, default `gpt-audio-1.5`, and voice). It needs the OpenAI API key, whatever provider
+writes the coach turns, and each message listened to is charged once to that account.
+
 **Limits.** Characters of the work sent to the AI, tokens per answer, timeout, and AI calls per minute
 per user and for the whole site.
 
@@ -67,7 +72,9 @@ task. Moodle's cron must be running.
 Each AI call sends to the configured provider: the fixed rules of the coach, the teacher's instructions,
 fragments of the activity's documents, the participant's work and the conversation so far. Names and
 other profile data are not sent. Dictation and reading aloud use the browser's own speech service; the
-plugin does not send audio anywhere. The Privacy API implementation declares all of it and supports
+plugin does not send audio anywhere. If the administrator switches on the natural voice, the text of
+each coach message a participant listens to is also sent to OpenAI, and the audio it returns is kept
+with the attempt and deleted with it. The Privacy API implementation declares all of it and supports
 export and deletion.
 
 ## Data kept in the site and for how long

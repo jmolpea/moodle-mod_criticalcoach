@@ -414,6 +414,17 @@ function criticalcoach_pluginfile($course, $cm, $context, $filearea, $args, $for
             }
             $forcedownload = true;
             break;
+        case 'speech':
+            // The audio of the coach messages of an attempt is only for its participant.
+            $own = $DB->record_exists('criticalcoach_attempts', [
+                'id' => $itemid,
+                'criticalcoachid' => $cm->instance,
+                'userid' => $USER->id,
+            ]);
+            if (!$own) {
+                return false;
+            }
+            break;
         default:
             return false;
     }

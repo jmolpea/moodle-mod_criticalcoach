@@ -178,6 +178,7 @@ class attempts {
             $fs = get_file_storage();
             foreach ($attemptids as $attemptid) {
                 $fs->delete_area_files($context->id, 'mod_criticalcoach', 'work', $attemptid);
+                $fs->delete_area_files($context->id, 'mod_criticalcoach', speech::FILEAREA, $attemptid);
             }
         }
     }

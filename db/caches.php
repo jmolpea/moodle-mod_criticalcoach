@@ -32,4 +32,11 @@ $definitions = [
         'simpledata' => true,
         'ttl' => 120,
     ],
+    // Coach messages whose audio could not be made: they are not tried again for a day.
+    'speechfailed' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+        'ttl' => 86400,
+    ],
 ];

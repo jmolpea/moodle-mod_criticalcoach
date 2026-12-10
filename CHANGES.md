@@ -1,5 +1,15 @@
 # Changes
 
+## 0.2.4 (2026121004), alpha
+
+- Natural voice (optional, off by default): the site can read the coach messages aloud with an OpenAI
+  audio model (`gpt-audio-1.5` through chat completions) instead of the voice of the browser. New site
+  settings: "Read aloud with an OpenAI voice", "Voice model" and "Voice". The audio is made the first
+  time a message is listened to, kept with the attempt and deleted with it. It is only played when its
+  transcript says the message word for word; otherwise, and whenever the service fails, the browser
+  reads the message as before. New web service `mod_criticalcoach_get_speech`.
+- The older OpenAI text-to-speech models are not used: OpenAI shuts them down on 6 January 2027.
+
 ## 0.2.3 (2026121003), alpha
 
 - Spanish and Brazilian Portuguese are now shipped in `lang/es` and `lang/pt_br`, so the interface is

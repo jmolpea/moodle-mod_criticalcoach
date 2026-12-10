@@ -53,4 +53,11 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/criticalcoach:submit',
     ],
+    'mod_criticalcoach_get_speech' => [
+        'classname' => 'mod_criticalcoach\external\get_speech',
+        'description' => 'Returns the audio of a coach message read by the speech service of the site.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/criticalcoach:view',
+    ],
 ];
