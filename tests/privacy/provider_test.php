@@ -37,12 +37,12 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\privacy\provider::class)]
 /**
  * Tests of the privacy provider.
  *
  * @covers \mod_criticalcoach\privacy\provider
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\privacy\provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /** @var \stdClass Course. */
     protected \stdClass $course;

@@ -34,6 +34,11 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\get_state::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\next_turn::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\submit_answer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\submit_decision::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\helper::class)]
 /**
  * Tests of the web services of the chat.
  *
@@ -43,11 +48,6 @@ require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php'
  * @covers \mod_criticalcoach\external\submit_decision
  * @covers \mod_criticalcoach\external\helper
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\get_state::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\next_turn::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\submit_answer::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\submit_decision::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\external\helper::class)]
 final class services_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected \stdClass $course;

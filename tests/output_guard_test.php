@@ -28,6 +28,9 @@ use mod_criticalcoach\local\output_guard;
 use mod_criticalcoach\local\prompt_guard;
 use mod_criticalcoach\local\prompts;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\output_guard::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\prompt_guard::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\prompts::class)]
 /**
  * Tests of the checks on what the coach writes and on what reaches the prompts.
  *
@@ -35,9 +38,6 @@ use mod_criticalcoach\local\prompts;
  * @covers \mod_criticalcoach\local\prompt_guard
  * @covers \mod_criticalcoach\local\prompts
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\output_guard::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\prompt_guard::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\prompts::class)]
 final class output_guard_test extends \advanced_testcase {
     /** @var string A work to compare quotations with. */
     protected const WORK = 'Our programme will reduce waiting times by 20 % in the first quarter because the ministry has '

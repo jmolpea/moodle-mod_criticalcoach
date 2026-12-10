@@ -32,12 +32,12 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\view::class)]
 /**
  * Tests of what the pages show.
  *
  * @covers \mod_criticalcoach\local\view
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\view::class)]
 final class view_test extends \advanced_testcase {
     /** @var \stdClass Activity. */
     protected \stdClass $instance;

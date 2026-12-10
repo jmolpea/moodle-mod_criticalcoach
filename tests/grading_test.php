@@ -36,6 +36,10 @@ global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 require_once($CFG->libdir . '/gradelib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\grading::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\report::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\grade_attempt::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\retry_grading::class)]
 /**
  * Tests of the grading modes and of the review by a tutor.
  *
@@ -44,10 +48,6 @@ require_once($CFG->libdir . '/gradelib.php');
  * @covers \mod_criticalcoach\task\grade_attempt
  * @covers \mod_criticalcoach\task\retry_grading
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\grading::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\report::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\grade_attempt::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\retry_grading::class)]
 final class grading_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected \stdClass $course;

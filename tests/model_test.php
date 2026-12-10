@@ -33,6 +33,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\ai\factory::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\ai\provider\base::class)]
 /**
  * Tests of the model an activity uses.
  *
@@ -43,8 +45,6 @@ require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php'
  * @covers \mod_criticalcoach\ai\factory
  * @covers \mod_criticalcoach\ai\provider\base
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\ai\factory::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\ai\provider\base::class)]
 final class model_test extends \advanced_testcase {
     /**
      * Sets a clean site with Anthropic as the provider.

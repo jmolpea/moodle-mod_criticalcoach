@@ -34,12 +34,12 @@ require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php'
 require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 
+#[\PHPUnit\Framework\Attributes\CoversNothing]
 /**
  * Tests of backup and restore.
  *
  * @coversNothing
  */
-#[\PHPUnit\Framework\Attributes\CoversNothing]
 final class backup_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected \stdClass $course;

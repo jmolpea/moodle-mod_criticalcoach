@@ -35,6 +35,9 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\conversation::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\attempts::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\completion\custom_completion::class)]
 /**
  * Tests of the turns of a conversation.
  *
@@ -42,9 +45,6 @@ require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php'
  * @covers \mod_criticalcoach\local\attempts
  * @covers \mod_criticalcoach\completion\custom_completion
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\conversation::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\local\attempts::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\completion\custom_completion::class)]
 final class conversation_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected \stdClass $course;

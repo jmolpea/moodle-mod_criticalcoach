@@ -39,6 +39,13 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\chunker::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\extractor::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\pdf_text::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\indexer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\retriever::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\vector_codec::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\index_knowledge::class)]
 /**
  * Tests of the knowledge base.
  *
@@ -50,13 +57,6 @@ require_once($CFG->dirroot . '/mod/criticalcoach/tests/fixtures/test_helper.php'
  * @covers \mod_criticalcoach\rag\vector_codec
  * @covers \mod_criticalcoach\task\index_knowledge
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\chunker::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\extractor::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\pdf_text::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\indexer::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\retriever::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\rag\vector_codec::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_criticalcoach\task\index_knowledge::class)]
 final class rag_test extends \advanced_testcase {
     /** @var string Document about fisheries. */
     protected const FISH = "Fishing quotas are set every January by the coastal authority.\n\n"

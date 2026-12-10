@@ -167,7 +167,6 @@ const addMessages = async(messages) => {
             avataralt: config.avataralt,
         });
         // Messages are added one at a time so they keep their order.
-        // eslint-disable-next-line no-await-in-loop
         const {html, js} = await Templates.renderForPromise('mod_criticalcoach/message', context);
         Templates.appendNodeContents(list, html, js);
         const element = list.querySelector(`[data-messageid="${message.id}"]`);
