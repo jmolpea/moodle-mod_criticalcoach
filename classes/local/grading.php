@@ -160,6 +160,7 @@ class grading {
         $grade->id = $DB->insert_record('criticalcoach_grades', $grade);
 
         if ($grade->status === self::STATUS_APPROVED) {
+            self::log_published($grade, 'completion');
             self::publish($instance, (int)$attempt->userid);
         } else if ($grade->status === self::STATUS_PENDINGAI) {
             $task = new \mod_criticalcoach\task\grade_attempt();
@@ -221,6 +222,7 @@ class grading {
         $DB->update_record('criticalcoach_grades', $grade);
 
         if ($grade->status === self::STATUS_APPROVED) {
+            self::log_published($grade, 'ai');
             self::publish($instance, (int)$grade->userid);
         } else {
             self::notify_tutors($instance, $attempt);
@@ -347,9 +349,26 @@ class grading {
             'newgrade' => $value,
             'timecreated' => $now,
         ]);
+        self::log_published($grade, $action);
         $transaction->allow_commit();
 
         self::publish($instance, (int)$grade->userid);
+    }
+
+    /**
+     * Leaves a Moodle event for a grade that becomes final.
+     *
+     * @param \stdClass $grade Grade record.
+     * @param string $action approve, modify or manual (a tutor), ai (automatic) or completion.
+     */
+    protected static function log_published(\stdClass $grade, string $action): void {
+        $cm = get_coursemodule_from_instance('criticalcoach', $grade->criticalcoachid, 0, false, MUST_EXIST);
+        \mod_criticalcoach\event\grade_published::create([
+            'context' => \context_module::instance($cm->id),
+            'objectid' => $grade->id,
+            'relateduserid' => $grade->userid,
+            'other' => ['attemptid' => (int)$grade->attemptid, 'action' => $action],
+        ])->trigger();
     }
 
     /**

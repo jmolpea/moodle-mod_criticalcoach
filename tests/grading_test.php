@@ -25,6 +25,7 @@
 namespace mod_criticalcoach;
 
 use mod_criticalcoach\ai\api_exception;
+use mod_criticalcoach\event;
 use mod_criticalcoach\local\grading;
 use mod_criticalcoach\local\report;
 use mod_criticalcoach_fake_chat_provider as fake;
@@ -86,6 +87,29 @@ final class grading_test extends \advanced_testcase {
         $attempt = $generator->create_attempt(['criticalcoachid' => $instance->id, 'userid' => ($user ?? $this->student)->id]);
         helper::play_all($attempt->id);
         return [$instance, $DB->get_record('criticalcoach_grades', ['attemptid' => $attempt->id]) ?: null];
+    }
+
+    /**
+     * A grade leaves a Moodle event when it becomes final, with who published it and how.
+     */
+    public function test_publishing_a_grade_is_logged(): void {
+        $sink = $this->redirectEvents();
+        [, $grade] = $this->finish(['grade' => 100, 'grademode' => 'aireview']);
+        $this->runAdhocTasks(\mod_criticalcoach\task\grade_attempt::class);
+        $published = array_filter($sink->get_events(), static fn($e) => $e instanceof event\grade_published);
+        $this->assertCount(0, $published);
+
+        $this->setUser($this->teacher);
+        grading::approve((int)$grade->id, (int)$this->teacher->id, 60.0, 'Reviewed.');
+        $published = array_values(array_filter($sink->get_events(), static fn($e) => $e instanceof event\grade_published));
+        $sink->close();
+        $this->assertCount(1, $published);
+        $this->assertEquals($grade->id, $published[0]->objectid);
+        $this->assertEquals($this->student->id, $published[0]->relateduserid);
+        $this->assertEquals($this->teacher->id, $published[0]->userid);
+        $this->assertSame('modify', $published[0]->other['action']);
+        $this->assertEquals($grade->attemptid, $published[0]->other['attemptid']);
+        $this->assertNotEmpty($published[0]->get_description());
     }
 
     /**

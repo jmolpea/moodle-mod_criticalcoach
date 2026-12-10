@@ -114,6 +114,21 @@ final class model_test extends \advanced_testcase {
     }
 
     /**
+     * The key and the work are never sent to an address without TLS.
+     */
+    public function test_openai_address_must_be_https(): void {
+        set_config('openai_baseurl', 'https://gateway.example.org/v1/', 'mod_criticalcoach');
+        $this->assertSame('https://gateway.example.org/v1', openai_compatible::base_url());
+        set_config('openai_baseurl', '', 'mod_criticalcoach');
+        $this->assertSame(openai_compatible::DEFAULT_BASE_URL, openai_compatible::base_url());
+
+        set_config('openai_baseurl', 'http://gateway.example.org/v1', 'mod_criticalcoach');
+        $this->expectException(\moodle_exception::class);
+        $this->expectExceptionMessage('https://');
+        openai_compatible::base_url();
+    }
+
+    /**
      * The form keeps only offered models, and the coach and the grading ask for the model of the activity.
      */
     public function test_activity_model_reaches_every_call(): void {

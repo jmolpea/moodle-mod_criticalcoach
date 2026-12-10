@@ -51,6 +51,12 @@ $PAGE->set_title(format_string($instance->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
 
+\mod_criticalcoach\event\attempt_viewed::create([
+    'context' => $context,
+    'objectid' => $attempt->id,
+    'relateduserid' => $attempt->userid,
+])->trigger();
+
 $user = core_user::get_user($attempt->userid, '*', MUST_EXIST);
 $graded = grading::is_graded($instance);
 $finished = $attempt->status === attempts::STATUS_FINISHED;

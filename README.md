@@ -70,6 +70,26 @@ other profile data are not sent. Dictation and reading aloud use the browser's o
 plugin does not send audio anywhere. The Privacy API implementation declares all of it and supports
 export and deletion.
 
+## Data kept in the site and for how long
+
+The plugin stores, for each participant: the text of the submitted work and its file, the conversation,
+the decisions, the AI's proposed grade with its justification, the final grade and who reviewed it. It
+does not copy names, e-mail addresses, IP addresses or device data.
+
+There is no automatic expiry: the data is kept until the activity or the course is deleted, the course
+is reset with "Delete all conversations and their grades", or the data of a user is deleted through Moodle's privacy tools
+(*Site administration > Users > Privacy and policies > Data requests*, or the site's data retention
+settings, which the plugin honours). Deleting a participant removes their work, files, conversations,
+decisions and grades. Deleting a tutor keeps the grades they published, without the reference to the
+tutor, and removes their entries from the history of grade changes.
+
+With the grading mode "Automatic by AI" a grade is published without human review. The other modes
+keep a person in the loop. Choose the mode according to your institution's rules on automated decisions.
+
+Reading a participant's conversation, downloading their work file, opening the report and publishing a
+grade leave events in Moodle's log. `docs/security.md` maps the plugin's controls to the OWASP Top 10
+and to Moodle's security guidelines.
+
 ## Language packs
 
 English is included in `lang/en`. Spanish (`es`) and Brazilian Portuguese (`pt_br`) are provided in

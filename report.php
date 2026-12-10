@@ -67,6 +67,8 @@ foreach ($rows as $row) {
     $canapprove = $canapprove || $row['canapprove'];
 }
 
+\mod_criticalcoach\event\report_viewed::create(['context' => $context])->trigger();
+
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('report', 'mod_criticalcoach'), 3);
 groups_print_activity_menu($cm, $url);

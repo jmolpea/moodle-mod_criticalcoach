@@ -70,7 +70,12 @@ class openai_compatible extends base {
      */
     public static function base_url(): string {
         $url = trim((string)get_config('mod_criticalcoach', 'openai_baseurl'));
-        return rtrim($url !== '' ? $url : self::DEFAULT_BASE_URL, '/');
+        $url = rtrim($url !== '' ? $url : self::DEFAULT_BASE_URL, '/');
+        // The key and the work of the participants never travel without TLS.
+        if (stripos($url, 'https://') !== 0) {
+            throw new \moodle_exception('error_insecureurl', 'mod_criticalcoach');
+        }
+        return $url;
     }
 
     #[\Override]

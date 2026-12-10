@@ -406,6 +406,11 @@ function criticalcoach_pluginfile($course, $cm, $context, $filearea, $args, $for
                 if (!\mod_criticalcoach\local\report::can_see_user($cm, $context, (int)$attempt->userid)) {
                     return false;
                 }
+                \mod_criticalcoach\event\work_downloaded::create([
+                    'context' => $context,
+                    'objectid' => $attempt->id,
+                    'relateduserid' => $attempt->userid,
+                ])->trigger();
             }
             $forcedownload = true;
             break;

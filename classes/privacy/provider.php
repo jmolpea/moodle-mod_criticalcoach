@@ -47,25 +47,36 @@ class provider implements
         $collection->add_database_table('criticalcoach_attempts', [
             'userid' => 'privacy:metadata:attempts:userid',
             'worktext' => 'privacy:metadata:attempts:worktext',
+            'worksource' => 'privacy:metadata:attempts:worksource',
+            'lang' => 'privacy:metadata:attempts:lang',
+            'plan' => 'privacy:metadata:attempts:plan',
+            'tokensin' => 'privacy:metadata:attempts:tokens',
+            'tokensout' => 'privacy:metadata:attempts:tokens',
             'status' => 'privacy:metadata:attempts:status',
             'timestarted' => 'privacy:metadata:attempts:timestarted',
             'timefinished' => 'privacy:metadata:attempts:timefinished',
         ], 'privacy:metadata:attempts');
         $collection->add_database_table('criticalcoach_messages', [
             'role' => 'privacy:metadata:messages:role',
+            'kind' => 'privacy:metadata:messages:kind',
             'content' => 'privacy:metadata:messages:content',
             'timecreated' => 'privacy:metadata:messages:timecreated',
         ], 'privacy:metadata:messages');
         $collection->add_database_table('criticalcoach_decisions', [
+            'focus' => 'privacy:metadata:decisions:focus',
             'decision' => 'privacy:metadata:decisions:decision',
             'reason' => 'privacy:metadata:decisions:reason',
             'note' => 'privacy:metadata:decisions:note',
+            'noteauthor' => 'privacy:metadata:decisions:noteauthor',
             'timecreated' => 'privacy:metadata:decisions:timecreated',
         ], 'privacy:metadata:decisions');
         $collection->add_database_table('criticalcoach_grades', [
             'userid' => 'privacy:metadata:grades:userid',
+            'status' => 'privacy:metadata:grades:status',
             'aigrade' => 'privacy:metadata:grades:aigrade',
             'aifeedback' => 'privacy:metadata:grades:aifeedback',
+            'aicriteria' => 'privacy:metadata:grades:aicriteria',
+            'timeai' => 'privacy:metadata:grades:timeai',
             'finalgrade' => 'privacy:metadata:grades:finalgrade',
             'finalfeedback' => 'privacy:metadata:grades:finalfeedback',
             'reviewerid' => 'privacy:metadata:grades:reviewerid',
@@ -73,6 +84,9 @@ class provider implements
         ], 'privacy:metadata:grades');
         $collection->add_database_table('criticalcoach_grade_log', [
             'userid' => 'privacy:metadata:gradelog:userid',
+            'action' => 'privacy:metadata:gradelog:action',
+            'aigrade' => 'privacy:metadata:gradelog:aigrade',
+            'oldgrade' => 'privacy:metadata:gradelog:oldgrade',
             'newgrade' => 'privacy:metadata:gradelog:newgrade',
             'timecreated' => 'privacy:metadata:gradelog:timecreated',
         ], 'privacy:metadata:gradelog');

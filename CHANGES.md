@@ -1,5 +1,15 @@
 # Changes
 
+## 0.2.1 (2026121001), alpha
+
+Security and privacy review against the OWASP Top 10:2025 and Moodle's security guidelines.
+
+- New events: conversation of a participant viewed, work file downloaded by somebody other than its
+  author, report viewed and grade published.
+- The address of an OpenAI-compatible service must use https.
+- The privacy metadata declares every stored field about a participant or a tutor.
+- Data retention and the security controls are documented (`README.md`, `docs/security.md`).
+
 ## 0.2.0 (2026121000), alpha
 
 - The teacher can choose the AI model of each activity among the models the administrator offers for
