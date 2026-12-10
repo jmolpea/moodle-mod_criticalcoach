@@ -612,7 +612,11 @@ class conversation {
         $result = factory::chat()->chat([
             ['role' => 'system', 'content' => prompts::system($this->instance, $langname)],
             ['role' => 'user', 'content' => $user],
-        ], ['json' => $json, 'max_tokens' => 1500], (int)$this->attempt->userid);
+        ], [
+            'json' => $json,
+            'max_tokens' => 1500,
+            'model' => (string)($this->instance->model ?? ''),
+        ], (int)$this->attempt->userid);
 
         $this->attempt->tokensin += $result->tokensin;
         $this->attempt->tokensout += $result->tokensout;

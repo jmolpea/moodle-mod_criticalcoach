@@ -108,6 +108,9 @@ function criticalcoach_prepare_data(stdClass $data): stdClass {
     $data->importcmid = (int)($data->importcmid ?? 0);
     $data->nextcmid = (int)($data->nextcmid ?? 0);
     $data->grade = (int)($data->grade ?? 0);
+    // Only a model the site offers is kept; anything else means the default of the site.
+    $model = trim((string)($data->model ?? ''));
+    $data->model = in_array($model, \mod_criticalcoach\ai\factory::allowed_models(), true) ? $model : '';
     return $data;
 }
 

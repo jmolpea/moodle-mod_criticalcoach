@@ -34,6 +34,12 @@ use mod_criticalcoach\ai\result;
  * and other compatible services work with the same code.
  */
 class openai_compatible extends base {
+    /** @var string Key of the provider in the settings. */
+    public const KEY = 'openai';
+
+    /** @var string Model used when the setting is empty. */
+    public const DEFAULT_MODEL = 'gpt-6-sol';
+
     /** @var string Default base URL. */
     public const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
 
@@ -54,7 +60,7 @@ class openai_compatible extends base {
 
     #[\Override]
     public function default_model(): string {
-        return 'gpt-6-sol';
+        return self::DEFAULT_MODEL;
     }
 
     /**
@@ -73,7 +79,7 @@ class openai_compatible extends base {
         $this->count_call($userid);
 
         $body = [
-            'model' => $this->model,
+            'model' => $this->model($options),
             'messages' => array_values($messages),
             'max_completion_tokens' => $this->cap($options),
         ];

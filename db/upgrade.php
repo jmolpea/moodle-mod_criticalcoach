@@ -29,9 +29,22 @@
  * @return bool
  */
 function xmldb_criticalcoach_upgrade($oldversion) {
+    global $DB;
+    $dbman = $DB->get_manager();
+
     if ($oldversion < 2026120900) {
         // First published version: the schema is created by install.xml.
         upgrade_mod_savepoint(true, 2026120900, 'criticalcoach');
+    }
+
+    if ($oldversion < 2026121000) {
+        // Model chosen in each activity.
+        $table = new xmldb_table('criticalcoach');
+        $field = new xmldb_field('model', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'rubrictext');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026121000, 'criticalcoach');
     }
 
     return true;

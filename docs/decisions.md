@@ -103,6 +103,12 @@ Choices made where the specification left room, each with the simplest option th
 35. **Language packs.** English is in `lang/en`. Spanish and Brazilian Portuguese are in `langpacks/`, as
     requested, to be uploaded to AMOS or copied into `lang/` by the owner; Moodle does not load them from
     there.
+36. **Model per activity.** The administrator lists, for each provider, the models teachers may choose
+    (one per line; empty by default). The activity form offers "Site default" plus that list for the
+    provider in use. A teacher never types a model identifier, so nobody can point an activity at an
+    arbitrary or more expensive model. The choice is checked again on every call: if the model is no
+    longer offered or the site changed provider, the activity uses the default of the site. The
+    provider itself stays a site setting (one key, one data-processing agreement).
 
 ## Not in this version
 

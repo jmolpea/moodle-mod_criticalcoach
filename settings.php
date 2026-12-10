@@ -66,6 +66,15 @@ if ($ADMIN->fulltree) {
             $model,
             PARAM_RAW_TRIMMED
         ));
+        $settings->add(new admin_setting_configtextarea(
+            'mod_criticalcoach/' . $key . '_models',
+            get_string('settings_models', $component, $label),
+            get_string('settings_models_desc', $component),
+            '',
+            PARAM_TEXT,
+            60,
+            4
+        ));
     }
     $settings->add($text('openai_baseurl', 'https://api.openai.com/v1', PARAM_URL));
 
@@ -98,7 +107,11 @@ if ($ADMIN->fulltree) {
     ));
     $settings->add($text('fullcontextchars', 60000));
 
-    $settings->add(new admin_setting_heading('mod_criticalcoach/limitsheading', get_string('settings_limits', $component), ''));
+    $settings->add(new admin_setting_heading(
+        'mod_criticalcoach/limitsheading',
+        get_string('settings_limits', $component),
+        get_string('settings_limits_desc', $component)
+    ));
     $settings->add($text('maxworkchars', 40000));
     $settings->add($text('maxtokens', 4096));
     $settings->add($text('timeout', 120));

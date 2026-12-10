@@ -32,6 +32,12 @@ use mod_criticalcoach\ai\result;
  * Anthropic (Claude) chat.
  */
 class anthropic extends base {
+    /** @var string Key of the provider in the settings. */
+    public const KEY = 'anthropic';
+
+    /** @var string Model used when the setting is empty. */
+    public const DEFAULT_MODEL = 'claude-sonnet-5-5';
+
     /** @var string Endpoint. */
     protected const URL = 'https://api.anthropic.com/v1/messages';
 
@@ -55,7 +61,7 @@ class anthropic extends base {
 
     #[\Override]
     public function default_model(): string {
-        return 'claude-sonnet-5-5';
+        return self::DEFAULT_MODEL;
     }
 
     #[\Override]
@@ -69,7 +75,7 @@ class anthropic extends base {
             $system .= "\n\nAnswer with a single JSON object and nothing else.";
         }
         $body = [
-            'model' => $this->model,
+            'model' => $this->model($options),
             'max_tokens' => $this->cap($options),
             'messages' => $split['turns'],
         ];

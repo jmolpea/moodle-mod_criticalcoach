@@ -38,7 +38,7 @@ class backup_criticalcoach_activity_structure_step extends backup_activity_struc
         $userinfo = $this->get_setting_value('userinfo');
 
         $criticalcoach = new backup_nested_element('criticalcoach', ['id'], [
-            'name', 'intro', 'introformat', 'coachinstructions', 'questionorder', 'maxquestions', 'rubrictext',
+            'name', 'intro', 'introformat', 'coachinstructions', 'questionorder', 'maxquestions', 'rubrictext', 'model',
             'langmode', 'fixedlang', 'disclaimer', 'worksource', 'importcmid', 'closingmessage', 'nextcmid',
             'allowmic', 'readaloud', 'autoplay', 'avataralt', 'maxattempts', 'grade', 'grademode', 'gradingcriteria',
             'completionfinished', 'timecreated', 'timemodified',

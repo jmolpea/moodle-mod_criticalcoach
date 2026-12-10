@@ -43,6 +43,8 @@ Maturity: alpha (0.1.0).
 2. Visit *Site administration > Notifications* to finish the installation.
 3. Go to *Site administration > Plugins > Activity modules > AI Critical Coach* and choose the AI
    provider, its API key and its model.
+4. Optionally list, for that provider, the models teachers may choose in each activity. Without a
+   list every activity uses the default model.
 
 ## Configuration
 

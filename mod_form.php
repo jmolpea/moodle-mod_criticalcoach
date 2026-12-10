@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 require_once($CFG->dirroot . '/mod/criticalcoach/lib.php');
 
+use mod_criticalcoach\ai\factory;
 use mod_criticalcoach\local\grading;
 use mod_criticalcoach\local\work_sources;
 use mod_criticalcoach\rag\indexer;
@@ -67,6 +68,11 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
         $mform->addElement('select', 'fixedlang', get_string('fixedlang', $component), $this->language_options());
         $mform->setDefault('fixedlang', 'en');
         $mform->hideIf('fixedlang', 'langmode', 'neq', 'fixed');
+        $mform->addHelpButton('fixedlang', 'fixedlang', $component);
+
+        $mform->addElement('select', 'model', get_string('model', $component), $this->model_options());
+        $mform->setDefault('model', '');
+        $mform->addHelpButton('model', 'model', $component);
 
         $mform->addElement('textarea', 'disclaimer', get_string('disclaimer', $component), ['rows' => 3, 'cols' => 80]);
         $mform->setType('disclaimer', PARAM_TEXT);
@@ -113,6 +119,7 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
             'file' => get_string('worksource_file', $component),
         ]);
         $mform->setDefault('worksource', 'both');
+        $mform->addHelpButton('worksource', 'worksource', $component);
         $mform->addElement('select', 'importcmid', get_string('importcmid', $component), $this->activity_options(true));
         $mform->addHelpButton('importcmid', 'importcmid', $component);
         $mform->addElement('select', 'maxattempts', get_string('maxattempts', $component), [
@@ -120,6 +127,7 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
             0 => get_string('maxattempts_unlimited', $component),
         ]);
         $mform->setDefault('maxattempts', 1);
+        $mform->addHelpButton('maxattempts', 'maxattempts', $component);
 
         // Closing.
         $mform->addElement('header', 'closingheader', get_string('closingheader', $component));
@@ -136,12 +144,14 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
         $mform->addHelpButton('allowmic', 'allowmic', $component);
         $mform->addElement('selectyesno', 'readaloud', get_string('readaloud', $component));
         $mform->setDefault('readaloud', 1);
+        $mform->addHelpButton('readaloud', 'readaloud', $component);
         $mform->addElement('select', 'autoplay', get_string('autoplay', $component), [
             1 => get_string('autoplay_auto', $component),
             0 => get_string('autoplay_button', $component),
         ]);
         $mform->setDefault('autoplay', 1);
         $mform->hideIf('autoplay', 'readaloud', 'eq', 0);
+        $mform->addHelpButton('autoplay', 'autoplay', $component);
         $mform->addElement('filemanager', 'avataridle', get_string('avataridle', $component), null, criticalcoach_avatar_options());
         $mform->addHelpButton('avataridle', 'avataridle', $component);
         $mform->addElement(
@@ -155,6 +165,7 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
         $mform->addElement('text', 'avataralt', get_string('avataralt', $component), ['size' => '64']);
         $mform->setType('avataralt', PARAM_TEXT);
         $mform->addRule('avataralt', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
+        $mform->addHelpButton('avataralt', 'avataralt', $component);
 
         // Grade.
         $this->standard_grading_coursemodule_elements();
@@ -203,7 +214,7 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
             'blockid' => ['type' => PARAM_INT],
             'blockfocus' => ['type' => PARAM_TEXT, 'helpbutton' => ['blockfocus', $component]],
             'blockguidance' => ['type' => PARAM_TEXT, 'helpbutton' => ['blockguidance', $component]],
-            'blockorder' => ['type' => PARAM_INT, 'default' => '{no}'],
+            'blockorder' => ['type' => PARAM_INT, 'default' => '{no}', 'helpbutton' => ['blockorder', $component]],
         ];
         $this->repeat_elements(
             $elements,
@@ -215,6 +226,24 @@ class mod_criticalcoach_mod_form extends moodleform_mod {
             get_string('blockadd', $component),
             true
         );
+    }
+
+    /**
+     * Models the activity can use: the default of the site and the ones the
+     * administrator offers for the provider in use.
+     *
+     * @return array Model id => label; the empty id is the default of the site.
+     */
+    protected function model_options(): array {
+        $names = ['openai' => 'OpenAI', 'anthropic' => 'Anthropic', 'gemini' => 'Google Gemini'];
+        $options = ['' => get_string('model_default', 'mod_criticalcoach', [
+            'provider' => $names[factory::provider_name()],
+            'model' => factory::default_model(),
+        ])];
+        foreach (factory::allowed_models() as $model) {
+            $options[$model] = $model;
+        }
+        return $options;
     }
 
     /**

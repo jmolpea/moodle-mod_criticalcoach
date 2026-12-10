@@ -32,6 +32,12 @@ use mod_criticalcoach\ai\result;
  * Google Gemini chat.
  */
 class gemini extends base {
+    /** @var string Key of the provider in the settings. */
+    public const KEY = 'gemini';
+
+    /** @var string Model used when the setting is empty. */
+    public const DEFAULT_MODEL = 'gemini-3.8-flash';
+
     /** @var string Base URL. */
     public const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -52,7 +58,7 @@ class gemini extends base {
 
     #[\Override]
     public function default_model(): string {
-        return 'gemini-3.8-flash';
+        return self::DEFAULT_MODEL;
     }
 
     #[\Override]
@@ -79,7 +85,7 @@ class gemini extends base {
             $body['generationConfig']['responseMimeType'] = 'application/json';
         }
 
-        $url = self::BASE_URL . '/models/' . rawurlencode($this->model) . ':generateContent';
+        $url = self::BASE_URL . '/models/' . rawurlencode($this->model($options)) . ':generateContent';
         $response = $this->post($url, $body, [
             'x-goog-api-key: ' . $this->apikey,
             'Content-Type: application/json',

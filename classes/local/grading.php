@@ -257,7 +257,12 @@ class grading {
         $result = factory::chat()->chat([
             ['role' => 'system', 'content' => prompts::grading_system(conversation::language_name((string)$attempt->lang))],
             ['role' => 'user', 'content' => $user],
-        ], ['json' => true, 'max_tokens' => 2000, 'background' => true]);
+        ], [
+            'json' => true,
+            'max_tokens' => 2000,
+            'background' => true,
+            'model' => (string)($instance->model ?? ''),
+        ]);
 
         $DB->update_record('criticalcoach_attempts', (object)[
             'id' => $attempt->id,

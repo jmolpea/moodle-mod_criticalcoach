@@ -50,6 +50,62 @@ class factory {
     }
 
     /**
+     * Models teachers may choose in an activity for a provider.
+     *
+     * The administrator lists them in the site settings, one per line. A
+     * teacher never types a model: an activity can only use one of these or
+     * the default model of the site.
+     *
+     * @param string|null $provider Provider key, or null for the configured one.
+     * @return string[] Model ids.
+     */
+    public static function allowed_models(?string $provider = null): array {
+        $provider = $provider ?? self::provider_name();
+        $raw = (string)get_config('mod_criticalcoach', $provider . '_models');
+        $models = [];
+        foreach (preg_split('/[\r\n,]+/', $raw) as $line) {
+            $model = trim($line);
+            if ($model !== '' && preg_match('/^[A-Za-z0-9._:\/@-]{1,100}$/', $model)) {
+                $models[$model] = $model;
+            }
+        }
+        return array_values($models);
+    }
+
+    /**
+     * Default model of the site for the configured provider.
+     *
+     * @return string
+     */
+    public static function default_model(): string {
+        $provider = self::provider_name();
+        $model = trim((string)get_config('mod_criticalcoach', $provider . '_model'));
+        if ($model !== '') {
+            return $model;
+        }
+        $class = self::PROVIDERS[$provider];
+        return $class::DEFAULT_MODEL;
+    }
+
+    /**
+     * The model an activity really uses.
+     *
+     * The choice of the activity counts only while the administrator still
+     * offers it for the provider in use. Otherwise (the provider changed, the
+     * model was withdrawn) the activity goes back to the default of the site.
+     *
+     * @param string $chosen Model stored in the activity, empty for the default.
+     * @return string Model id.
+     */
+    public static function model_for(string $chosen): string {
+        $chosen = trim($chosen);
+        if ($chosen !== '' && in_array($chosen, self::allowed_models(), true)) {
+            return $chosen;
+        }
+        return self::default_model();
+    }
+
+    /**
      * The chat provider to use.
      *
      * Unit tests inject their own with set_test_provider(). A Behat site always

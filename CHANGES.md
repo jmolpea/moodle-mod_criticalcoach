@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0 (2026121000), alpha
+
+- The teacher can choose the AI model of each activity among the models the administrator offers for
+  the provider of the site (new site settings "models teachers can choose").
+- Help text for every setting of the activity form.
+
 ## 0.1.0 (2026120900), alpha
 
 First version.

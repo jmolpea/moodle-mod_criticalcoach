@@ -20,6 +20,7 @@ criticalcoach 1 ── n criticalcoach_attempts 1 ── n criticalcoach_message
 | `questionorder` | `importance` or `teacher` |
 | `maxquestions` | Number of critical questions (1 to 20, default 5) |
 | `rubrictext` | Optional rubric, indexed with the documents |
+| `model` | Model chosen for the activity; empty or null for the default of the site |
 | `langmode`, `fixedlang` | `fixed` with a language code, or `participant` |
 | `disclaimer` | Opening notice |
 | `worksource` | `both`, `text` or `file` |

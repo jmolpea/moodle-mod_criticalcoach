@@ -35,6 +35,7 @@ interface chat_provider {
      * Options:
      *  - json (bool): the answer must be a JSON object.
      *  - max_tokens (int): cap for the answer, below the site cap.
+     *  - model (string): model chosen in the activity; ignored unless the site offers it.
      *  - background (bool): the call runs in a task, so it may take the whole site timeout.
      *
      * @param array $messages List of ['role' => system|user|assistant, 'content' => string].

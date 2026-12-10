@@ -33,6 +33,9 @@ use mod_criticalcoach\ai\chat_provider;
  * retries transient failures inside a time budget.
  */
 abstract class base implements chat_provider {
+    /** @var string Key of the provider in the settings; every provider sets its own. */
+    public const KEY = '';
+
     /** @var int Attempts per request. */
     protected const MAX_ATTEMPTS = 3;
 
@@ -129,6 +132,21 @@ abstract class base implements chat_provider {
         if ($this->apikey === '') {
             throw new \moodle_exception('error_notconfigured', 'mod_criticalcoach');
         }
+    }
+
+    /**
+     * Model of a call: the one the activity chose, if the site still offers it,
+     * or the default of the site.
+     *
+     * @param array $options Chat options.
+     * @return string Model id.
+     */
+    protected function model(array $options): string {
+        $chosen = trim((string)($options['model'] ?? ''));
+        if ($chosen !== '' && in_array($chosen, \mod_criticalcoach\ai\factory::allowed_models(static::KEY), true)) {
+            return $chosen;
+        }
+        return $this->model;
     }
 
     /**

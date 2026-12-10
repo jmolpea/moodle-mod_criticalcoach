@@ -59,6 +59,7 @@ class restore_criticalcoach_activity_structure_step extends restore_activity_str
         if ($data->grade < 0) {
             $data->grade = -($this->get_mappingid('scale', abs($data->grade)));
         }
+        $data->model = (string)($data->model ?? '');
         // The fragments are rebuilt from the restored documents.
         $data->indexstatus = 'pending';
         $data->indexerror = null;
