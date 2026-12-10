@@ -332,6 +332,17 @@ final class grading_test extends \advanced_testcase {
             grading::approve($gradeid, (int)$this->teacher->id, $value);
         }
         $this->assertEquals(90, $this->gradebook($instance)->grade);
+
+        // The report keeps every attempt, each with its own grade.
+        $cm = get_fast_modinfo($this->course)->get_cm($instance->cmid);
+        $this->setUser($this->teacher);
+        $rows = report::rows($instance, $cm, \context_module::instance($cm->id), 0, false);
+        $this->assertSame([1, 2, 3], array_column($rows, 'attempt'));
+        $this->assertSame(['Attempt 1', 'Attempt 2', 'Attempt 3'], array_column($rows, 'attemptlabel'));
+        $this->assertStringContainsString('40', $rows[0]['grade']);
+        $this->assertStringContainsString('90', $rows[1]['grade']);
+        $this->assertStringContainsString('60', $rows[2]['grade']);
+        $this->assertCount(3, array_unique(array_column($rows, 'attempturl')));
         $sink->close();
     }
 
@@ -365,6 +376,9 @@ final class grading_test extends \advanced_testcase {
         $this->assertStringContainsString('AI proposal: 80', $mine['grade']);
         $this->assertSame('In progress', $byname[fullname($other)]['status']);
         $this->assertSame('Not started', $byname[fullname($idle)]['status']);
+
+        $this->assertSame(1, $mine['attempt']);
+        $this->assertSame('', $byname[fullname($idle)]['attempt']);
 
         // Pending review only.
         $pending = report::rows($instance, $cm, $context, 0, true);

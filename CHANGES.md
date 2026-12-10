@@ -1,5 +1,13 @@
 # Changes
 
+## 0.2.2 (2026121002), alpha
+
+- Reading aloud uses the most natural voice the browser has for the language (for example the
+  "Natural" voices of Edge or the Google voices of Chrome) instead of the first one found, and reads
+  sentence by sentence so that long messages are not cut off.
+- The report lists every attempt of a participant, not only the last one, so earlier conversations and
+  grade proposals waiting for review are no longer hidden by a new attempt.
+
 ## 0.2.1 (2026121001), alpha
 
 Security and privacy review against the OWASP Top 10:2025 and Moodle's security guidelines.

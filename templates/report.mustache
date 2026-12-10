@@ -35,6 +35,8 @@
         "rows": [
             {
                 "fullname": "Ana Participant",
+                "attempt": 2,
+                "attemptlabel": "Attempt 2",
                 "status": "Finished",
                 "questions": "5 of 5",
                 "date": "9/12/26, 10:00",
@@ -64,6 +66,7 @@
                     <tr>
                         {{#bulk}}<th scope="col">{{#str}}select{{/str}}</th>{{/bulk}}
                         <th scope="col">{{#str}}participant, mod_criticalcoach{{/str}}</th>
+                        <th scope="col">{{#str}}attempt_number, mod_criticalcoach{{/str}}</th>
                         <th scope="col">{{#str}}status{{/str}}</th>
                         <th scope="col">{{#str}}questions, mod_criticalcoach{{/str}}</th>
                         <th scope="col">{{#str}}date{{/str}}</th>
@@ -78,11 +81,12 @@
                                 <td>
                                     {{#canapprove}}
                                         <input type="checkbox" name="approve[]" value="{{gradeid}}" id="mod-criticalcoach-approve-{{gradeid}}">
-                                        <label class="mod-criticalcoach-sr" for="mod-criticalcoach-approve-{{gradeid}}">{{#str}}approve_select, mod_criticalcoach{{/str}} {{fullname}}</label>
+                                        <label class="mod-criticalcoach-sr" for="mod-criticalcoach-approve-{{gradeid}}">{{#str}}approve_select, mod_criticalcoach{{/str}} {{fullname}}{{#attemptlabel}}, {{attemptlabel}}{{/attemptlabel}}</label>
                                     {{/canapprove}}
                                 </td>
                             {{/bulk}}
                             <td>{{fullname}}</td>
+                            <td>{{attempt}}</td>
                             <td>{{status}}</td>
                             <td>{{questions}}</td>
                             <td>{{date}}</td>

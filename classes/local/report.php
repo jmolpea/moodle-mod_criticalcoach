@@ -51,7 +51,7 @@ class report {
     }
 
     /**
-     * Rows of the report.
+     * Rows of the report: one for each attempt, and one for each participant who has not started.
      *
      * @param \stdClass $instance Activity record.
      * @param \stdClass|\cm_info $cm Course module.
@@ -73,7 +73,7 @@ class report {
 
         [$insql, $params] = $DB->get_in_or_equal(array_keys($users), SQL_PARAMS_NAMED);
         $params['instanceid'] = $instance->id;
-        $latest = [];
+        $byuser = [];
         $attempts = $DB->get_records_select(
             'criticalcoach_attempts',
             "criticalcoachid = :instanceid AND userid $insql",
@@ -81,7 +81,7 @@ class report {
             'attempt ASC'
         );
         foreach ($attempts as $attempt) {
-            $latest[$attempt->userid] = $attempt;
+            $byuser[$attempt->userid][] = $attempt;
         }
         $grades = [];
         foreach ($DB->get_records('criticalcoach_grades', ['criticalcoachid' => $instance->id]) as $grade) {
@@ -101,44 +101,50 @@ class report {
             if (!self::can_see_user($cm, $context, (int)$user->id)) {
                 continue;
             }
-            $attempt = $latest[$user->id] ?? null;
-            $grade = $attempt ? ($grades[$attempt->id] ?? null) : null;
-            $pending = $grade && in_array($grade->status, [grading::STATUS_PROPOSED, grading::STATUS_MANUAL], true);
-            if ($pendingonly && !$pending) {
-                continue;
-            }
-            $status = $attempt ? $attempt->status : 'notstarted';
-            $gradetext = '';
-            if ($grade) {
-                if ($grade->status === grading::STATUS_APPROVED) {
-                    $gradetext = grading::display($instance, $grade->finalgrade);
-                } else if ($grade->status === grading::STATUS_PROPOSED) {
-                    $gradetext = get_string('grade_proposed', 'mod_criticalcoach', grading::display($instance, $grade->aigrade));
-                } else {
-                    $gradetext = get_string('gradestatus_' . $grade->status, 'mod_criticalcoach');
+            // Every attempt has its row; a participant without attempts has one too.
+            $several = count($byuser[$user->id] ?? []) > 1;
+            foreach ($byuser[$user->id] ?? [null] as $attempt) {
+                $grade = $attempt ? ($grades[$attempt->id] ?? null) : null;
+                $pending = $grade && in_array($grade->status, [grading::STATUS_PROPOSED, grading::STATUS_MANUAL], true);
+                if ($pendingonly && !$pending) {
+                    continue;
                 }
+                $status = $attempt ? $attempt->status : 'notstarted';
+                $gradetext = '';
+                if ($grade) {
+                    if ($grade->status === grading::STATUS_APPROVED) {
+                        $gradetext = grading::display($instance, $grade->finalgrade);
+                    } else if ($grade->status === grading::STATUS_PROPOSED) {
+                        $proposal = grading::display($instance, $grade->aigrade);
+                        $gradetext = get_string('grade_proposed', 'mod_criticalcoach', $proposal);
+                    } else {
+                        $gradetext = get_string('gradestatus_' . $grade->status, 'mod_criticalcoach');
+                    }
+                }
+                $date = '';
+                if ($attempt) {
+                    $date = userdate($attempt->timefinished ?: $attempt->timemodified, get_string('strftimedatetimeshort'));
+                }
+                $rows[] = [
+                    'fullname' => fullname($user, $viewfullnames),
+                    'attempt' => $attempt ? (int)$attempt->attempt : '',
+                    'attemptlabel' => $several ? get_string('attemptnumber', 'mod_criticalcoach', (int)$attempt->attempt) : '',
+                    'status' => get_string('status_' . $status, 'mod_criticalcoach'),
+                    'questions' => $attempt
+                        ? get_string('questionsdone', 'mod_criticalcoach', (object)[
+                            'done' => (int)($answered[$attempt->id] ?? 0),
+                            'total' => (int)$attempt->totalquestions,
+                        ])
+                        : '',
+                    'date' => $date,
+                    'grade' => $gradetext,
+                    'attempturl' => $attempt
+                        ? (new \moodle_url('/mod/criticalcoach/attempt.php', ['id' => $attempt->id]))->out(false)
+                        : '',
+                    'canapprove' => $cangrade && $grade && $grade->status === grading::STATUS_PROPOSED,
+                    'gradeid' => $grade->id ?? 0,
+                ];
             }
-            $date = '';
-            if ($attempt) {
-                $date = userdate($attempt->timefinished ?: $attempt->timemodified, get_string('strftimedatetimeshort'));
-            }
-            $rows[] = [
-                'fullname' => fullname($user, $viewfullnames),
-                'status' => get_string('status_' . $status, 'mod_criticalcoach'),
-                'questions' => $attempt
-                    ? get_string('questionsdone', 'mod_criticalcoach', (object)[
-                        'done' => (int)($answered[$attempt->id] ?? 0),
-                        'total' => (int)$attempt->totalquestions,
-                    ])
-                    : '',
-                'date' => $date,
-                'grade' => $gradetext,
-                'attempturl' => $attempt
-                    ? (new \moodle_url('/mod/criticalcoach/attempt.php', ['id' => $attempt->id]))->out(false)
-                    : '',
-                'canapprove' => $cangrade && $grade && $grade->status === grading::STATUS_PROPOSED,
-                'gradeid' => $grade->id ?? 0,
-            ];
         }
         return $rows;
     }
