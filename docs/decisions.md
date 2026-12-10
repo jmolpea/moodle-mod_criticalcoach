@@ -100,15 +100,9 @@ Choices made where the specification left room, each with the simplest option th
 
 34. **Simulated AI.** `tests/fixtures/fake_chat_provider.php` answers each task with a fixed text of the
     right shape. PHPUnit injects it; a Behat site always uses it, so no test can reach a real provider.
-35. **Language packs.** English is in `lang/en`. Spanish and Brazilian Portuguese are in `langpacks/`, as
-    requested, to be uploaded to AMOS or copied into `lang/` by the owner; Moodle does not load them from
-    there.
-36. **Model per activity.** The administrator lists, for each provider, the models teachers may choose
-    (one per line; empty by default). The activity form offers "Site default" plus that list for the
-    provider in use. A teacher never types a model identifier, so nobody can point an activity at an
-    arbitrary or more expensive model. The choice is checked again on every call: if the model is no
-    longer offered or the site changed provider, the activity uses the default of the site. The
-    provider itself stays a site setting (one key, one data-processing agreement).
+35. **Language packs.** English, Spanish and Brazilian Portuguese are shipped in `lang/`, so the
+    interface is translated as soon as the plugin is installed. They were first kept outside `lang/`
+    to be sent to AMOS; the owner asked for the translations to work out of the box (version 0.2.3).
 
 ## Not in this version
 

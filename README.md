@@ -90,11 +90,11 @@ Reading a participant's conversation, downloading their work file, opening the r
 grade leave events in Moodle's log. `docs/security.md` maps the plugin's controls to the OWASP Top 10
 and to Moodle's security guidelines.
 
-## Language packs
+## Languages
 
-English is included in `lang/en`. Spanish (`es`) and Brazilian Portuguese (`pt_br`) are provided in
-`langpacks/`, ready to be contributed to AMOS. To use them before that, copy `langpacks/lang/es` to `lang/es`
-and `langpacks/lang/pt_br` to `lang/pt_br` on your site.
+The plugin includes English (`lang/en`), Spanish (`lang/es`) and Brazilian Portuguese (`lang/pt_br`).
+Moodle shows each user the strings of their own language when that language is installed in the site.
+The coach itself writes in the language set in the activity, or in the language the participant writes in.
 
 ## Documentation
 

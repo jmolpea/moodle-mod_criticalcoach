@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.3 (2026121003), alpha
+
+- Spanish and Brazilian Portuguese are now shipped in `lang/es` and `lang/pt_br`, so the interface is
+  translated as soon as the plugin is installed. Before, they were kept apart and Moodle did not load them.
+
 ## 0.2.2 (2026121002), alpha
 
 - Reading aloud uses the most natural voice the browser has for the language (for example the
